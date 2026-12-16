@@ -24,6 +24,22 @@ The TSV has one row per base with a 0-based coordinate and two raw scores, one f
 | `octopus-cnn.pt` | `ASM119413v2` |
 | `oyster-cnn.pt` | `cgigas_uk_roslin_v1` |
 
+## Train a CNN
+
+Download and unpack an assembly from the [EPIC data release](https://doi.org/10.5281/zenodo.22285754). For example, with `ilPloInte3.2` under `raw/` and the official baseline archive extracted to `epic_solution/`, prepare the encoded sequence and whitelist with the baseline's `prep_genome.py`.
+
+```sh
+python -c "import runpy; runpy.run_path('epic_solution/code/prep_genome.py')['prep']('raw', 'ilPloInte3.2', 'prepared/ilPloInte3.2')"
+python train.py --species moth --no-holdout --steps 144000 \
+  --prepared prepared/ilPloInte3.2 \
+  --tracks raw/ilPloInte3.2/for_participants \
+  --baseline-model epic_solution/code/model.py --output moth-trained
+```
+
+The script pools the two repeat-filtered csRNA-seq BEDs and trains on the official training whitelist. It uses the two-strand CNN, log-transformed count and nearby-initiation losses, and AdamW with warmup and cosine decay. The output directory contains a checkpoint and `weights.json` that work directly with `predict.py --weights-dir moth-trained`. For a quick check, use `--steps 1 --warmup 0 --batch-size 1 --device cpu`.
+
+The training script starts from scratch. Some released weights started from a previously trained Moth CNN, and historical runs used a separate training pipeline. The script reproduces the model family and core objective rather than the exact released checkpoints.
+
 ## How the submissions were built
 
 The full submissions combined base-resolution CNNs with models based on the functionally post-trained [Nucleotide Transformer v3](https://www.biorxiv.org/content/10.64898/2025.12.22.695963v1). We used pooled, repeat-filtered csRNA-seq counts and added matched small-RNA control prediction as a training objective for selected models. Species-specific ensembles combined initiation and abundance scores. A rank-to-score mapping controlled ties in the five-decimal submission format.

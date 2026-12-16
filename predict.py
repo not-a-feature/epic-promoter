@@ -33,20 +33,25 @@ def interpolate(x, size, mode, align_corners):
     return torch.lerp(x.index_select(-1, left), x.index_select(-1, right), coordinate - left)
 
 
-def load_model(baseline, weights, species, device):
+def build_model(baseline):
     if digest(baseline) != BASELINE_SHA256:
         raise ValueError("Baseline model.py does not match the official version used in training")
-    manifest = json.loads((weights / "weights.json").read_text(encoding="utf-8"))
-    entry = manifest[species]
-    checkpoint = weights / f"{species}-cnn.pt"
-    if digest(checkpoint) != entry["sha256"]:
-        raise ValueError(f"Checkpoint checksum mismatch for {species}")
     spec = importlib.util.spec_from_file_location("epic_baseline", baseline)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     module.F = SimpleNamespace(gelu=F.gelu, interpolate=interpolate)
     model = module.InitiationNet(ch_local=64, tower=(96, 128, 160, 192), stride=4)
     model.head[-1] = nn.Conv1d(64, 2, 1)
+    return model
+
+
+def load_model(baseline, weights, species, device):
+    manifest = json.loads((weights / "weights.json").read_text(encoding="utf-8"))
+    entry = manifest[species]
+    checkpoint = weights / f"{species}-cnn.pt"
+    if digest(checkpoint) != entry["sha256"]:
+        raise ValueError(f"Checkpoint checksum mismatch for {species}")
+    model = build_model(baseline)
     state = torch.load(checkpoint, weights_only=True, map_location="cpu")
     model.load_state_dict({key.removeprefix("plus_model."): value for key, value in state.items()})
     return model.eval().to(device)
