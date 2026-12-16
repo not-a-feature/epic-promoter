@@ -59,3 +59,11 @@ The full submissions combined base-resolution CNNs with models based on the func
 This release covers the five CNN checkpoints listed above. Its TSV contains single-model scores. Reproducing the full submissions also requires the other trained members, the ensemble recipe and the challenge export step. The fine-tuned NTv3 weights are excluded because we could not verify redistribution permission under the InstaDeep model license.
 
 The official reference genome sequences, training tracks and masks are available from the [EPIC data release](https://doi.org/10.5281/zenodo.22285754).
+
+## EPIC performance
+
+The figure shows average precision and dense-rank correlation for our highest-ranked submitted ensemble for each species on 16 December 2026. These are public evaluation scores for the full ensembles. The CNN checkpoints in this repository were components of those ensembles. [EPIC evaluation metrics](https://epic.autosome.org/docs/performance-evaluation-metrics)
+
+![Average precision and dense-rank correlation for the submitted EPIC ensembles](figures/performance.png)
+
+The [source table](figures/performance.csv) lists the exact scores and submission IDs. To regenerate the figure, install Matplotlib and run `python plot_performance.py`.

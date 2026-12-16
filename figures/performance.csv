@@ -1,0 +1,6 @@
+species,submission_id,average_precision,dense_rank_correlation
+Bug,3316,0.289221,0.558230
+Dogfish,2432,0.265701,0.546175
+Moth,3315,0.304967,0.586701
+Octopus,3318,0.131724,0.441408
+Oyster,3383,0.224713,0.437458
